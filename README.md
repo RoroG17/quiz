@@ -49,6 +49,7 @@ Pour jouer depuis un téléphone du même réseau, utiliser l'adresse IP affich�
 | `npm test` | tests du paquet partagé et du serveur (PostgreSQL requis) |
 | `npm run build` | build du front dans `apps/web/dist/spa` |
 | `npm run db:migrate` | applique les migrations |
+| `npm run bundle -w @quiz/server` | compile le serveur pour alwaysdata |
 | `npm run db:generate` | génère une migration après modification de `src/db/schema.js` |
 | `npm run lint` / `npm run lint:check` | formatage + lint (oxfmt, oxlint) |
 
@@ -79,14 +80,21 @@ Pour jouer depuis un téléphone du même réseau, utiliser l'adresse IP affich�
 
 ### Back + base sur alwaysdata
 
+Le serveur est publié **compilé** sur la branche `alwaysdata` du dépôt (≈ 5 Mo, construite par `.github/workflows/deploy.yml` après chaque CI verte). Le compte alwaysdata n'installe donc ni le monorepo ni ses dépendances : l'offre gratuite de 100 Mo suffit.
+
 1. Créer une base **PostgreSQL** et son utilisateur depuis l'administration alwaysdata.
-2. Cloner le dépôt en SSH dans le compte (ex. `~/quiz`), puis `npm ci --workspace @quiz/server --include-workspace-root=false`.
-3. Créer un site de type **Node.js** : commande `node apps/server/src/index.js`, répertoire de travail `~/quiz`.
+2. En SSH :
+   ```bash
+   git clone --depth 1 --branch alwaysdata https://github.com/RoroG17/quiz.git ~/quiz-api
+   cd ~/quiz-api && npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+   ```
+3. Créer un site de type **Node.js** : commande `node server.mjs`, répertoire de travail `/home/COMPTE/quiz-api`.
 4. Variables d'environnement du site :
    `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` (longue chaîne aléatoire), `PUBLIC_APP_URL` (URL Netlify), `CORS_ORIGIN` (URL Netlify), `MIGRATE_ON_START=true`.
-5. Vérifier `https://VOTRE-COMPTE.alwaysdata.net/health`.
+5. Vérifier `https://COMPTE.alwaysdata.net/health`.
 
-Le workflow `.github/workflows/deploy.yml` met ensuite le serveur à jour après chaque CI verte sur `main` (secrets listés en tête du fichier, variable `DEPLOY_ENABLED=true`).
+Pour compiler à la main : `npm run bundle -w @quiz/server` (résultat dans `apps/server/dist/alwaysdata`).
+Le job `deploy` du même workflow peut ensuite mettre à jour et redémarrer le site automatiquement (secrets listés en tête du fichier, variable `DEPLOY_ENABLED=true`).
 
 ### Front sur Netlify
 
