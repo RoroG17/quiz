@@ -8,7 +8,7 @@ import { LIMITS } from './constants.js'
  */
 
 const timeLimit = z
-  .number({ invalid_type_error: 'doit être un nombre de secondes' })
+  .number({ error: 'doit être un nombre de secondes' })
   .int('doit être un nombre entier')
   .min(LIMITS.TIME_LIMIT_MIN, `${LIMITS.TIME_LIMIT_MIN} s minimum`)
   .max(LIMITS.TIME_LIMIT_MAX, `${LIMITS.TIME_LIMIT_MAX} s maximum`)
@@ -16,13 +16,13 @@ const timeLimit = z
 export const questionSchema = z
   .object({
     text: z
-      .string({ required_error: 'texte de la question manquant' })
+      .string({ error: 'texte de la question manquant' })
       .trim()
       .min(1, 'texte de la question vide')
       .max(LIMITS.QUESTION_TEXT_MAX, `${LIMITS.QUESTION_TEXT_MAX} caractères maximum`),
     timeLimit: timeLimit.optional(),
     points: z
-      .number({ invalid_type_error: 'doit être un nombre' })
+      .number({ error: 'doit être un nombre' })
       .int('doit être un nombre entier')
       .min(LIMITS.POINTS_MIN, `${LIMITS.POINTS_MIN} minimum`)
       .max(LIMITS.POINTS_MAX, `${LIMITS.POINTS_MAX} maximum`)
@@ -30,22 +30,22 @@ export const questionSchema = z
     choices: z
       .array(
         z
-          .string({ invalid_type_error: 'chaque choix doit être un texte' })
+          .string({ error: 'chaque choix doit être un texte' })
           .trim()
           .min(1, 'choix vide')
           .max(LIMITS.CHOICE_LABEL_MAX, `${LIMITS.CHOICE_LABEL_MAX} caractères maximum`),
-        { required_error: 'liste des choix manquante' }
+        { error: 'liste des choix manquante' }
       )
       .superRefine((choices, ctx) => {
         if (choices.length < LIMITS.CHOICES_MIN) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: `${choices.length} choix fourni(s), ${LIMITS.CHOICES_MIN} minimum`
           })
         }
         if (choices.length > LIMITS.CHOICES_MAX) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: `${choices.length} choix fournis, ${LIMITS.CHOICES_MAX} maximum`
           })
         }
@@ -54,7 +54,7 @@ export const questionSchema = z
           const key = c.toLowerCase()
           if (seen.has(key)) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message: `choix en double : « ${c} »`
             })
           }
@@ -63,7 +63,7 @@ export const questionSchema = z
       }),
     correct: z
       .array(z.number().int('indice entier attendu').min(0, 'indice négatif'), {
-        required_error: 'bonnes réponses manquantes (correct)'
+        error: 'bonnes réponses manquantes (correct)'
       })
       .min(1, 'au moins une bonne réponse')
   })
@@ -71,7 +71,7 @@ export const questionSchema = z
     for (const i of q.correct) {
       if (i >= q.choices.length) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['correct'],
           message: `l'indice ${i} n'existe pas`
         })
@@ -79,7 +79,7 @@ export const questionSchema = z
     }
     if (new Set(q.correct).size !== q.correct.length) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['correct'],
         message: 'indice de bonne réponse en double'
       })
@@ -89,7 +89,7 @@ export const questionSchema = z
 export const quizImportSchema = z.object({
   version: z.literal(1).default(1),
   title: z
-    .string({ required_error: 'titre manquant' })
+    .string({ error: 'titre manquant' })
     .trim()
     .min(1, 'titre vide')
     .max(LIMITS.TITLE_MAX, `${LIMITS.TITLE_MAX} caractères maximum`),
@@ -100,7 +100,7 @@ export const quizImportSchema = z.object({
     .optional(),
   defaultTimeLimit: timeLimit.default(LIMITS.TIME_LIMIT_DEFAULT),
   questions: z
-    .array(questionSchema, { required_error: 'liste des questions manquante' })
+    .array(questionSchema, { error: 'liste des questions manquante' })
     .min(LIMITS.QUESTIONS_MIN, 'au moins une question')
     .max(LIMITS.QUESTIONS_MAX, `${LIMITS.QUESTIONS_MAX} questions maximum`)
 })

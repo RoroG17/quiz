@@ -33,8 +33,7 @@ jobs:
             cd "${{ secrets.ALWAYSDATA_APP_DIR }}"
             git fetch --depth 1 origin main
             git reset --hard origin/main
-            corepack enable
-            pnpm install --frozen-lockfile --filter @quiz/server...
+            npm ci --workspace @quiz/server --include-workspace-root=false
             # Les migrations sont appliquées au démarrage (MIGRATE_ON_START=true sur le site).
       - name: Redémarrage du site
         run: |

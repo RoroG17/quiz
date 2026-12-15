@@ -10,6 +10,7 @@ Quiz multijoueur en direct, façon soirée quiz : le présentateur importe ses q
 | Back | Node 22, Express 5, Socket.io 4 |
 | Base | PostgreSQL 16 via Drizzle ORM (migrations SQL versionnées) |
 | Partagé | `@quiz/shared` : schémas Zod, règles de score, noms d'événements |
+| Outillage | npm workspaces |
 | Tests | Vitest, Supertest, socket.io-client |
 | Hébergement | Netlify (front) + alwaysdata (API, temps réel, PostgreSQL) |
 
@@ -26,15 +27,15 @@ packages/
 
 ## Démarrer en local
 
-Prérequis : Node 22, pnpm 10 (`corepack enable`), Docker (ou un PostgreSQL 16 local).
+Prérequis : Node 22 et npm 10, Docker (ou un PostgreSQL 16 local).
 
 ```bash
-pnpm install
+npm install
 docker compose up -d                 # PostgreSQL sur :5432 (bases quiz et quiz_test)
 cp apps/server/.env.example apps/server/.env
-pnpm db:migrate                      # crée les tables
-pnpm db:seed                         # compte de démo + 2 quiz
-pnpm dev                             # API :3000 + front :9000
+npm run db:migrate                   # crée les tables
+npm run db:seed                      # compte de démo + 2 quiz
+npm run dev                          # API :3000 + front :9000
 ```
 
 Ouvrir http://localhost:9000 et se connecter avec **demo@quiz.local / demo-quiz-2026**.
@@ -44,12 +45,12 @@ Pour jouer depuis un téléphone du même réseau, utiliser l'adresse IP affich�
 
 | Commande | Effet |
 | --- | --- |
-| `pnpm dev` | API + front en mode développement |
-| `pnpm test` | tests du paquet partagé et du serveur (PostgreSQL requis) |
-| `pnpm build` | build du front dans `apps/web/dist/spa` |
-| `pnpm db:migrate` | applique les migrations |
-| `pnpm --filter @quiz/server db:generate` | génère une migration après modification de `src/db/schema.js` |
-| `pnpm lint` / `pnpm lint:check` | formatage + lint (oxfmt, oxlint) |
+| `npm run dev` | API + front en mode développement |
+| `npm test` | tests du paquet partagé et du serveur (PostgreSQL requis) |
+| `npm run build` | build du front dans `apps/web/dist/spa` |
+| `npm run db:migrate` | applique les migrations |
+| `npm run db:generate` | génère une migration après modification de `src/db/schema.js` |
+| `npm run lint` / `npm run lint:check` | formatage + lint (oxfmt, oxlint) |
 
 ## Format d'import
 
@@ -79,7 +80,7 @@ Pour jouer depuis un téléphone du même réseau, utiliser l'adresse IP affich�
 ### Back + base sur alwaysdata
 
 1. Créer une base **PostgreSQL** et son utilisateur depuis l'administration alwaysdata.
-2. Cloner le dépôt en SSH dans le compte (ex. `~/quiz`), puis `corepack enable && pnpm install --frozen-lockfile --filter @quiz/server...`.
+2. Cloner le dépôt en SSH dans le compte (ex. `~/quiz`), puis `npm ci --workspace @quiz/server --include-workspace-root=false`.
 3. Créer un site de type **Node.js** : commande `node apps/server/src/index.js`, répertoire de travail `~/quiz`.
 4. Variables d'environnement du site :
    `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` (longue chaîne aléatoire), `PUBLIC_APP_URL` (URL Netlify), `CORS_ORIGIN` (URL Netlify), `MIGRATE_ON_START=true`.

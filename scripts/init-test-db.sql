@@ -1,2 +1,2 @@
--- Base dédiée aux tests du serveur (pnpm test)
+-- Base dédiée aux tests du serveur (npm test)
 CREATE DATABASE quiz_test OWNER quiz;

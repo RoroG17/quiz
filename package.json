@@ -5,24 +5,30 @@
   "type": "module",
   "description": "Quiz multijoueur en direct : front Quasar (Vue 3), back Node + Socket.io, PostgreSQL",
   "author": "RomainG1704 <romain.guerin@etu.iut-tlse3.fr>",
-  "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.12",
+    "npm": ">=10"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @quiz/server --filter @quiz/web dev",
-    "dev:server": "pnpm --filter @quiz/server dev",
-    "dev:web": "pnpm --filter @quiz/web dev",
-    "build": "pnpm --filter @quiz/web build",
-    "db:migrate": "pnpm --filter @quiz/server db:migrate",
-    "db:deploy": "pnpm --filter @quiz/server db:deploy",
-    "db:seed": "pnpm --filter @quiz/server db:seed",
-    "test": "pnpm -r --if-present test",
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @quiz/server\" \"npm run dev -w @quiz/web\"",
+    "dev:server": "npm run dev -w @quiz/server",
+    "dev:web": "npm run dev -w @quiz/web",
+    "build": "npm run build -w @quiz/web",
+    "start": "npm start -w @quiz/server",
+    "db:migrate": "npm run db:migrate -w @quiz/server",
+    "db:generate": "npm run db:generate -w @quiz/server",
+    "db:seed": "npm run db:seed -w @quiz/server",
+    "test": "npm test --workspaces --if-present",
     "lint": "oxfmt && oxlint --fix",
     "lint:check": "oxlint"
   },
   "devDependencies": {
     "oxfmt": "^0.x",
-    "oxlint": "^1.x"
-  }
+    "oxlint": "^1.x",
+    "concurrently": "^9.2.1"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ]
 }

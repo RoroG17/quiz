@@ -17,7 +17,7 @@ import {
 
 /**
  * Modèle de données (spec technique, section 4).
- * Les migrations SQL sont générées dans /drizzle avec `pnpm db:generate`.
+ * Les migrations SQL sont générées dans /drizzle avec `npm run db:generate`.
  */
 
 const createdAt = () =>

@@ -1,7 +1,7 @@
 # Front Quasar sur Netlify (plan de développement, phase 7).
 [build]
   base = "/"
-  command = "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @quiz/web build"
+  command = "npm ci && npm run build"
   publish = "apps/web/dist/spa"
 
 [build.environment]

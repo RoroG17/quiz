@@ -42,13 +42,13 @@ const pin = z
 /** Schémas des payloads client → serveur, validés à chaque réception. */
 export const payloadSchemas = {
   [C2S.HOST_JOIN]: z.object({ sessionId: uuid }),
-  [C2S.HOST_START]: z.object({}).passthrough(),
-  [C2S.HOST_CLOSE]: z.object({}).passthrough(),
-  [C2S.HOST_LEADERBOARD]: z.object({}).passthrough(),
-  [C2S.HOST_NEXT]: z.object({}).passthrough(),
+  [C2S.HOST_START]: z.looseObject({}),
+  [C2S.HOST_CLOSE]: z.looseObject({}),
+  [C2S.HOST_LEADERBOARD]: z.looseObject({}),
+  [C2S.HOST_NEXT]: z.looseObject({}),
   [C2S.HOST_KICK]: z.object({ playerId: uuid }),
   [C2S.HOST_LOCK]: z.object({ locked: z.boolean() }),
-  [C2S.HOST_END]: z.object({}).passthrough(),
+  [C2S.HOST_END]: z.looseObject({}),
   [C2S.PLAYER_JOIN]: z.object({ pin, nickname: z.string().max(60) }),
   [C2S.PLAYER_REJOIN]: z.object({ pin, reconnectToken: z.string().min(20).max(200) }),
   [C2S.PLAYER_ANSWER]: z.object({

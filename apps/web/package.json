@@ -16,7 +16,7 @@
     "quasar": "^2.36.0",
     "vue": "^3.5.22",
     "vue-router": "^5.0.6",
-    "@quiz/shared": "workspace:*",
+    "@quiz/shared": "*",
     "pinia": "^3.0.3",
     "socket.io-client": "^4.8.1",
     "qrcode": "^1.5.4"
