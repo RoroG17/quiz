@@ -91,6 +91,7 @@ Le serveur est publié **compilé** sur la branche `alwaysdata` du dépôt (≈ 
 3. Créer un site de type **Node.js** : commande `node server.mjs`, répertoire de travail `/home/COMPTE/quiz-api`.
 4. Variables d'environnement du site :
    `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` (longue chaîne aléatoire), `PUBLIC_APP_URL` (URL Netlify), `CORS_ORIGIN` (URL Netlify), `MIGRATE_ON_START=true`.
+   L'adresse est déjà prise par un autre site (PHP…) ? Donner au site l'adresse `COMPTE.alwaysdata.net/quiz` et ajouter `BASE_PATH=/quiz` : le serveur répond alors sous `/quiz` (`/quiz/health`, `/quiz/api/v1`, `/quiz/socket.io`).
 5. Vérifier `https://COMPTE.alwaysdata.net/health`.
 
 Pour compiler à la main : `npm run bundle -w @quiz/server` (résultat dans `apps/server/dist/alwaysdata`).

@@ -1,15 +1,26 @@
 import { io } from 'socket.io-client'
 import { ERROR_MESSAGES } from '@quiz/shared'
 
-/** URL du serveur temps réel : alwaysdata en production, même origine en dev. */
-const SOCKET_URL = import.meta.env.SOCKET_URL || undefined
+/**
+ * Serveur temps réel : alwaysdata en production, même origine en dev.
+ * VITE_SOCKET_URL peut contenir un chemin (https://COMPTE.alwaysdata.net/quiz) :
+ * Socket.io est alors joint sur /quiz/socket.io.
+ */
+function socketTarget(raw) {
+  if (!raw) return { url: undefined, path: '/socket.io' }
+  const u = new URL(raw)
+  const prefix = u.pathname.replace(/\/+$/, '')
+  return { url: u.origin, path: `${prefix}/socket.io` }
+}
+const target = socketTarget(import.meta.env.SOCKET_URL)
 
 /**
  * Crée un client Socket.io. `getToken` (hôte uniquement) est appelé à chaque
  * (re)connexion pour obtenir un jeton frais de 60 s.
  */
 export function createSocket({ getToken } = {}) {
-  return io(SOCKET_URL, {
+  return io(target.url, {
+    path: target.path,
     transports: ['websocket', 'polling'],
     withCredentials: true,
     autoConnect: false,

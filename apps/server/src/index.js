@@ -4,6 +4,7 @@ import { config } from './config.js'
 import { closeDb } from './db/client.js'
 import { runMigrations } from './db/migrate.js'
 import { scheduleMaintenance } from './jobs/maintenance.js'
+import { stripBasePath } from './lib/basePath.js'
 import { logger } from './lib/logger.js'
 import { createGateway } from './realtime/gateway.js'
 
@@ -14,6 +15,7 @@ if (process.env.MIGRATE_ON_START === 'true') {
 
 const app = createApp()
 const server = createServer(app)
+stripBasePath(server, config.basePath)
 const { io, registry } = createGateway(server)
 const stopMaintenance = scheduleMaintenance(registry)
 

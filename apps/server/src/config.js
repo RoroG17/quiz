@@ -34,6 +34,11 @@ export const config = Object.freeze({
     .filter(Boolean),
   /** Le front utilise le routeur en mode hash : /#/join?pin=… */
   joinPath: env.JOIN_PATH ?? '/#/join',
+  /**
+   * Préfixe d'URL quand le serveur partage l'adresse d'un autre site
+   * (ex. BASE_PATH=/quiz pour COMPTE.alwaysdata.net/quiz). Vide par défaut.
+   */
+  basePath: (env.BASE_PATH ?? '').replace(/\/+$/, '').replace(/^(?=[^/])/, '/'),
   logLevel: env.LOG_LEVEL ?? (isTest ? 'silent' : 'info'),
   accessTokenTtlSec: 15 * 60,
   refreshTokenTtlSec: 7 * 24 * 3600,
