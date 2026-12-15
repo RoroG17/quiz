@@ -1,0 +1,47 @@
+# Déploiement du back sur alwaysdata après une CI verte sur main.
+# Le front est déployé par Netlify, relié directement au dépôt.
+#
+# À configurer dans GitHub (Settings > Secrets and variables > Actions) :
+#   variable DEPLOY_ENABLED = true
+#   secrets  ALWAYSDATA_SSH_HOST  (ex. ssh-VOTRE-COMPTE.alwaysdata.net)
+#            ALWAYSDATA_SSH_USER  (nom du compte)
+#            ALWAYSDATA_SSH_KEY   (clé privée dédiée au déploiement)
+#            ALWAYSDATA_APP_DIR   (ex. /home/VOTRE-COMPTE/quiz)
+#            ALWAYSDATA_API_TOKEN et ALWAYSDATA_SITE_ID (redémarrage du site)
+#            ALWAYSDATA_API_URL   (ex. https://VOTRE-COMPTE.alwaysdata.net)
+name: Deploy API
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mise à jour du code et des dépendances
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.ALWAYSDATA_SSH_HOST }}
+          username: ${{ secrets.ALWAYSDATA_SSH_USER }}
+          key: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          script: |
+            set -e
+            cd "${{ secrets.ALWAYSDATA_APP_DIR }}"
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+            corepack enable
+            pnpm install --frozen-lockfile --filter @quiz/server...
+            # Les migrations sont appliquées au démarrage (MIGRATE_ON_START=true sur le site).
+      - name: Redémarrage du site
+        run: |
+          curl --fail -X POST \
+            --basic --user "${{ secrets.ALWAYSDATA_API_TOKEN }}:" \
+            "https://api.alwaysdata.com/v1/site/${{ secrets.ALWAYSDATA_SITE_ID }}/restart/"
+      - name: Vérification
+        run: |
+          sleep 10
+          curl --fail --retry 5 --retry-delay 5 "${{ secrets.ALWAYSDATA_API_URL }}/health"

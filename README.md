@@ -1,38 +1,99 @@
-# Quiz (quiz)
+# quiz.
 
-## Install the dependencies
+Quiz multijoueur en direct, façon soirée quiz : le présentateur importe ses questions en JSON, projette la partie, et les joueurs répondent depuis leur téléphone après avoir scanné un QR code. Classement, points selon la rapidité, questions à réponses multiples et statistiques détaillées.
+
+## Stack
+
+| Couche | Choix |
+| --- | --- |
+| Front | Quasar 2 (Vue 3) + Pinia, socket.io-client |
+| Back | Node 22, Express 5, Socket.io 4 |
+| Base | PostgreSQL 16 via Drizzle ORM (migrations SQL versionnées) |
+| Partagé | `@quiz/shared` : schémas Zod, règles de score, noms d'événements |
+| Tests | Vitest, Supertest, socket.io-client |
+| Hébergement | Netlify (front) + alwaysdata (API, temps réel, PostgreSQL) |
+
+## Structure
+
+```
+apps/
+  web/        front Quasar (écrans gestion, écran projeté, téléphone)
+  server/     API REST /api/v1 + passerelle Socket.io + moteur de jeu
+    drizzle/  migrations SQL
+packages/
+  shared/     code commun front/back
+```
+
+## Démarrer en local
+
+Prérequis : Node 22, pnpm 10 (`corepack enable`), Docker (ou un PostgreSQL 16 local).
 
 ```bash
 pnpm install
-# or: yarn/npm/bun install
+docker compose up -d                 # PostgreSQL sur :5432 (bases quiz et quiz_test)
+cp apps/server/.env.example apps/server/.env
+pnpm db:migrate                      # crée les tables
+pnpm db:seed                         # compte de démo + 2 quiz
+pnpm dev                             # API :3000 + front :9000
 ```
 
-### Start the app in development mode (HMR, error reporting, etc.)
+Ouvrir http://localhost:9000 et se connecter avec **demo@quiz.local / demo-quiz-2026**.
+Pour jouer depuis un téléphone du même réseau, utiliser l'adresse IP affichée par `quasar dev` et mettre cette URL dans `PUBLIC_APP_URL` et `CORS_ORIGIN`.
 
-```bash
-quasar dev
+## Scripts
+
+| Commande | Effet |
+| --- | --- |
+| `pnpm dev` | API + front en mode développement |
+| `pnpm test` | tests du paquet partagé et du serveur (PostgreSQL requis) |
+| `pnpm build` | build du front dans `apps/web/dist/spa` |
+| `pnpm db:migrate` | applique les migrations |
+| `pnpm --filter @quiz/server db:generate` | génère une migration après modification de `src/db/schema.js` |
+| `pnpm lint` / `pnpm lint:check` | formatage + lint (oxfmt, oxlint) |
+
+## Format d'import
+
+```json
+{
+  "version": 1,
+  "title": "Culture générale",
+  "defaultTimeLimit": 20,
+  "questions": [
+    { "text": "Capitale de l'Australie ?", "timeLimit": 15, "choices": ["Sydney", "Canberra", "Melbourne", "Perth"], "correct": [1] },
+    { "text": "Lesquels sont des mammifères ?", "choices": ["Dauphin", "Requin", "Chauve-souris", "Manchot"], "correct": [0, 2] }
+  ]
+}
 ```
 
-### Format & Lint the files
+2 à 4 choix par question, au moins une bonne réponse. Avec plusieurs indices dans `correct`, la question devient « à réponses multiples » : le joueur coche plusieurs choix et n'a les points que s'il trouve exactement la bonne combinaison. Un modèle est téléchargeable depuis l'écran d'import.
 
-```bash
-pnpm run lint
-# or: yarn/npm/bun run lint
-```
+## Règles de jeu
 
-...or just check formatting & linting:
+- Le serveur décide de tout : minuteur, bonnes réponses (jamais envoyées avant la révélation), points.
+- Points : `round(P × (1 − t / 2T))` pour une réponse juste, 0 sinon (P = points de la question, t = temps de réponse, T = temps limite).
+- Classement : score, puis temps cumulé des bonnes réponses, puis ordre d'arrivée.
+- Un joueur qui recharge sa page retrouve sa place (jeton de reconnexion en `sessionStorage`, 5 s de délai de grâce).
 
-```bash
-pnpm run lint:check
-# or: yarn/npm/bun run lint:check
-```
+## Déploiement
 
-### Build the app for production
+### Back + base sur alwaysdata
 
-```bash
-quasar build
-```
+1. Créer une base **PostgreSQL** et son utilisateur depuis l'administration alwaysdata.
+2. Cloner le dépôt en SSH dans le compte (ex. `~/quiz`), puis `corepack enable && pnpm install --frozen-lockfile --filter @quiz/server...`.
+3. Créer un site de type **Node.js** : commande `node apps/server/src/index.js`, répertoire de travail `~/quiz`.
+4. Variables d'environnement du site :
+   `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` (longue chaîne aléatoire), `PUBLIC_APP_URL` (URL Netlify), `CORS_ORIGIN` (URL Netlify), `MIGRATE_ON_START=true`.
+5. Vérifier `https://VOTRE-COMPTE.alwaysdata.net/health`.
 
-### Customize the configuration
+Le workflow `.github/workflows/deploy.yml` met ensuite le serveur à jour après chaque CI verte sur `main` (secrets listés en tête du fichier, variable `DEPLOY_ENABLED=true`).
 
-See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).
+### Front sur Netlify
+
+1. Relier le dépôt à Netlify : la configuration est lue dans `netlify.toml`.
+2. Remplacer `VOTRE-COMPTE` dans `netlify.toml` par le site alwaysdata (proxy `/api/*`).
+3. Définir la variable `VITE_SOCKET_URL` = URL alwaysdata (connexion temps réel directe).
+
+## Documents du projet
+
+- Spécification technique, plan de développement et maquettes : dans le projet Claude « Quiz ».
+- Écarts assumés avec la spec initiale : front en **Vue / Quasar** (au lieu de React), **Drizzle** à la place de Prisma (aucun binaire à télécharger, déploiement plus simple sur alwaysdata), code en JavaScript (ESM).

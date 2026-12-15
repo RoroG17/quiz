@@ -1,0 +1,32 @@
+# Front Quasar sur Netlify (plan de développement, phase 7).
+[build]
+  base = "/"
+  command = "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @quiz/web build"
+  publish = "apps/web/dist/spa"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # URL du serveur Socket.io sur alwaysdata (à adapter) :
+  # VITE_SOCKET_URL = "https://VOTRE-COMPTE.alwaysdata.net"
+
+# L'API passe par Netlify : le cookie de connexion reste sur le domaine du front.
+# Remplacer VOTRE-COMPTE par le nom du site alwaysdata.
+[[redirects]]
+  from = "/api/*"
+  to = "https://VOTRE-COMPTE.alwaysdata.net/api/:splat"
+  status = 200
+  force = true
+
+# Application en mode hash : toutes les routes servent index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
