@@ -15,8 +15,9 @@ function required(name, fallback) {
 export const config = Object.freeze({
   isProd,
   isTest,
-  port: Number(env.PORT ?? 3000),
-  host: env.HOST ?? (isProd ? '::' : '0.0.0.0'),
+  // alwaysdata fournit l'adresse d'écoute via IP/HOST et PORT (affichés sous « Commande »).
+  port: Number(env.PORT ?? env.ALWAYSDATA_HTTPD_PORT ?? 3000),
+  host: env.IP ?? env.HOST ?? env.ALWAYSDATA_HTTPD_IP ?? (isProd ? '::' : '0.0.0.0'),
   databaseUrl: required(
     'DATABASE_URL',
     isTest
