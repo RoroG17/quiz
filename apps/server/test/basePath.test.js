@@ -10,8 +10,8 @@ let server, gateway, url
 
 beforeAll(async () => {
   server = createServer(app)
-  stripBasePath(server, '/quiz')
   gateway = createGateway(server)
+  stripBasePath(server, '/quiz')
   await new Promise(r => server.listen(0, r))
   url = `http://localhost:${server.address().port}`
 })
@@ -36,5 +36,11 @@ describe('BASE_PATH', () => {
       s.on('connect_error', reject)
     })
     s.close()
+  })
+
+  it('accepte Socket.io en polling sous le préfixe', async () => {
+    const res = await request(server).get('/quiz/socket.io/?EIO=4&transport=polling')
+    expect(res.status).toBe(200)
+    expect(res.text).toMatch(/"sid"/)
   })
 })

@@ -15,8 +15,9 @@ if (process.env.MIGRATE_ON_START === 'true') {
 
 const app = createApp()
 const server = createServer(app)
-stripBasePath(server, config.basePath)
 const { io, registry } = createGateway(server)
+// Après Socket.io, qui réordonne les écouteurs « request » : le préfixe est retiré en premier.
+stripBasePath(server, config.basePath)
 const stopMaintenance = scheduleMaintenance(registry)
 
 server.listen(config.port, config.host, () => {
