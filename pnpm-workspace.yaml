@@ -1,7 +1,11 @@
 # https://pnpm.io/settings
+packages:
+  - apps/*
+  - packages/*
 
 allowBuilds:
   '@parcel/watcher': true
+  argon2: true
   core-js: true
   electron-winstaller: true
   esbuild: true

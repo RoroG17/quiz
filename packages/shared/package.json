@@ -1,0 +1,20 @@
+{
+  "name": "@quiz/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Schémas, règles de jeu et noms d'événements partagés entre le front et le back",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

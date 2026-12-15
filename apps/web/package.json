@@ -1,0 +1,38 @@
+{
+  "name": "@quiz/web",
+  "version": "0.0.1",
+  "description": "Front Quasar (Vue 3) du quiz multijoueur",
+  "productName": "Quiz",
+  "author": "RomainG1704 <romain.guerin@etu.iut-tlse3.fr>",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "postinstall": "quasar prepare --silent"
+  },
+  "dependencies": {
+    "@quasar/extras": "^2.1.0",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.22",
+    "vue-router": "^5.0.6",
+    "@quiz/shared": "workspace:*",
+    "pinia": "^3.0.3",
+    "socket.io-client": "^4.8.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@quasar/app-vite": "^3.10.4",
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.8"
+  },
+  "keywords": [
+    "quasar",
+    "quasar-app",
+    "quasar-cli",
+    "quasar-app-vite",
+    "vite",
+    "vue",
+    "vuejs"
+  ]
+}
