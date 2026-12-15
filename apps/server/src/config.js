@@ -1,0 +1,44 @@
+/** Configuration lue dans les variables d'environnement (voir .env.example). */
+const env = process.env
+
+const isProd = env.NODE_ENV === 'production'
+const isTest = env.NODE_ENV === 'test' || env.VITEST === 'true'
+
+function required(name, fallback) {
+  const value = env[name] ?? (isProd ? undefined : fallback)
+  if (value === undefined || value === '') {
+    throw new Error(`Variable d'environnement manquante : ${name}`)
+  }
+  return value
+}
+
+export const config = Object.freeze({
+  isProd,
+  isTest,
+  port: Number(env.PORT ?? 3000),
+  host: env.HOST ?? (isProd ? '::' : '0.0.0.0'),
+  databaseUrl: required(
+    'DATABASE_URL',
+    isTest
+      ? 'postgres://quiz:quiz@localhost:5432/quiz_test'
+      : 'postgres://quiz:quiz@localhost:5432/quiz'
+  ),
+  jwtSecret: required('JWT_SECRET', 'dev-secret-a-changer-en-production'),
+  /** URL publique du front (utilisée dans le QR code). */
+  publicAppUrl: (env.PUBLIC_APP_URL ?? 'http://localhost:9000').replace(/\/$/, ''),
+  /** Origines autorisées (CORS + Socket.io), séparées par des virgules. */
+  corsOrigins: (env.CORS_ORIGIN ?? 'http://localhost:9000')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean),
+  /** Le front utilise le routeur en mode hash : /#/join?pin=… */
+  joinPath: env.JOIN_PATH ?? '/#/join',
+  logLevel: env.LOG_LEVEL ?? (isTest ? 'silent' : 'info'),
+  accessTokenTtlSec: 15 * 60,
+  refreshTokenTtlSec: 7 * 24 * 3600,
+  socketTokenTtlSec: 60,
+  /** Une session inactive depuis plus longtemps est annulée. */
+  staleSessionMs: 2 * 3600 * 1000,
+  /** Durée de conservation des pseudos avant anonymisation. */
+  retentionDays: Number(env.RETENTION_DAYS ?? 365)
+})
