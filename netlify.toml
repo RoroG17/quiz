@@ -6,16 +6,13 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # URL du serveur sur alwaysdata, avec son préfixe éventuel (à adapter) :
-  # VITE_SOCKET_URL = "https://VOTRE-COMPTE.alwaysdata.net"        (site seul sur l'adresse)
-  # VITE_SOCKET_URL = "https://VOTRE-COMPTE.alwaysdata.net/quiz"   (adresse partagée, BASE_PATH=/quiz)
+  # Serveur temps réel sur alwaysdata (adresse partagée avec un autre site : BASE_PATH=/quiz)
+  VITE_SOCKET_URL = "https://statmatch.alwaysdata.net/quiz"
 
 # L'API passe par Netlify : le cookie de connexion reste sur le domaine du front.
-# Remplacer VOTRE-COMPTE par le nom du compte alwaysdata, et ajouter /quiz
-# avant /api si le serveur partage l'adresse d'un autre site (BASE_PATH=/quiz).
 [[redirects]]
   from = "/api/*"
-  to = "https://VOTRE-COMPTE.alwaysdata.net/api/:splat"
+  to = "https://statmatch.alwaysdata.net/quiz/api/:splat"
   status = 200
   force = true
 
