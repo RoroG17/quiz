@@ -74,13 +74,14 @@ describe('Game', () => {
   })
 
   it('applique le tout ou rien sur les questions multiples', async () => {
-    const { game } = makeGame()
+    const { game, tick } = makeGame()
     await game.start()
     await game.answer('p1', 'q1', [1])
     await game.answer('p2', 'q1', [1])
     await vi.waitFor(() => expect(game.status).toBe('REVEAL'))
     await game.next()
     expect(game.index).toBe(1)
+    tick(3000) // pop-up « plusieurs réponses »
     await game.answer('p1', 'q2', [2, 0])
     await game.answer('p2', 'q2', [0])
     await vi.waitFor(() => expect(game.status).toBe('REVEAL'))
@@ -115,5 +116,24 @@ describe('Game', () => {
     await game.answer('p2', 'q1', [1])
     await vi.waitFor(() => expect(game.status).toBe('REVEAL'))
     expect(game.round.has('late')).toBe(false)
+  })
+
+  it('affiche une pop-up avant une question multiple : minuteur décalé, réponses refusées pendant', async () => {
+    const { game, events, tick } = makeGame()
+    await game.start()
+    const q1 = events.find(e => e.e === 'question:show').d
+    expect(q1.startsAt).toBe(q1.serverNow)
+    await game.answer('p1', 'q1', [1])
+    await game.answer('p2', 'q1', [1])
+    await vi.waitFor(() => expect(game.status).toBe('REVEAL'))
+    await game.next()
+    const q2 = events.filter(e => e.e === 'question:show').at(-1).d
+    expect(q2.startsAt - q2.serverNow).toBe(3000)
+    expect(q2.endsAt - q2.startsAt).toBe(20_000)
+    await expect(game.answer('p1', 'q2', [0, 2])).rejects.toMatchObject({ code: 'WRONG_STATE' })
+    tick(3000)
+    await game.answer('p1', 'q2', [0, 2])
+    expect(game.round.get('p1').points).toBe(1000)
+    clearTimeout(game.timer)
   })
 })

@@ -39,7 +39,7 @@ export default defineConfig(() => ({
       notify: { position: 'top', timeout: 3500 }
     },
     lang: 'fr',
-    plugins: ['Notify', 'Dialog']
+    plugins: ['Notify', 'Dialog', 'AppFullscreen']
   },
 
   animations: [],

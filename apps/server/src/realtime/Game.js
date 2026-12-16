@@ -29,7 +29,16 @@ export class GameError extends Error {
  * - clock : () => Date.now()
  */
 export class Game {
-  constructor({ session, quiz, players = [], store, out, clock = () => Date.now(), onEnd }) {
+  constructor({
+    session,
+    quiz,
+    players = [],
+    store,
+    out,
+    clock = () => Date.now(),
+    multiIntroMs = LIMITS.MULTI_INTRO_MS,
+    onEnd
+  }) {
     this.id = session.id
     this.pin = session.pin
     this.hostId = session.hostId
@@ -40,6 +49,7 @@ export class Game {
     this.store = store
     this.out = out
     this.clock = clock
+    this.multiIntroMs = multiIntroMs
     this.onEnd = onEnd ?? (() => {})
     this.timer = null
     this.questionStartedAt = 0
@@ -159,8 +169,10 @@ export class Game {
     this.status = S.QUESTION
     this.index = i
     this.round.clear()
-    this.questionStartedAt = this.clock()
     const q = this.currentQuestion
+    // Question à choix multiples : une pop-up d'avertissement s'affiche d'abord,
+    // le minuteur (et donc le calcul des points) ne démarre qu'après.
+    this.questionStartedAt = this.clock() + (q.multiple ? this.multiIntroMs : 0)
     this.endsAt = this.questionStartedAt + q.timeLimit * 1000
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {
@@ -183,6 +195,7 @@ export class Game {
       choices: q.choices.map((label, index) => ({ index, label })),
       multiple: q.multiple,
       timeLimit: q.timeLimit,
+      startsAt: this.questionStartedAt,
       endsAt: this.endsAt,
       serverNow: this.clock()
     }
@@ -222,6 +235,7 @@ export class Game {
     if (p.eligibleFrom > this.index) throw new GameError(ERROR_CODES.WRONG_STATE, 'Tu joues à partir de la prochaine question.')
     if (this.round.has(playerId)) throw new GameError(ERROR_CODES.ALREADY_ANSWERED)
     const responseMs = this.clock() - this.questionStartedAt
+    if (responseMs < 0) throw new GameError(ERROR_CODES.WRONG_STATE, 'La question n’a pas encore commencé.')
     if (responseMs > q.timeLimit * 1000 + LIMITS.ANSWER_GRACE_MS) throw new GameError(ERROR_CODES.TOO_LATE)
     const picked = normalizeAnswer(choiceIndexes, q.choices.length, q.multiple)
     if (!picked) throw new GameError(ERROR_CODES.INVALID_ANSWER)

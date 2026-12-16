@@ -132,6 +132,8 @@ onMounted(async () => {
 })
 
 async function launch(q) {
+  // Écran de présentation en plein écran (doit être demandé pendant le clic).
+  if ($q.fullscreen?.isCapable && !$q.fullscreen.isActive) $q.fullscreen.request().catch(() => {})
   launching.value = q.id
   try {
     const session = await api(`/quizzes/${q.id}/sessions`, { method: 'POST' })
@@ -145,6 +147,7 @@ async function launch(q) {
         ok: 'Reprendre'
       }).onOk(() => router.push({ name: 'live', params: { sessionId: e.details[0].message } }))
     } else {
+      if ($q.fullscreen?.isActive) $q.fullscreen.exit().catch(() => {})
       $q.notify({ type: 'negative', message: e.message })
     }
   } finally {

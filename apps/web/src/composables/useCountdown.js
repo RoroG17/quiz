@@ -24,9 +24,13 @@ export function useCountdown(endsAt, limitSeconds, offset) {
   const remainingMs = computed(() =>
     endsAt.value ? Math.max(0, endsAt.value - (now.value + (offset.value ?? 0))) : 0
   )
-  const seconds = computed(() => Math.ceil(remainingMs.value / 1000))
-  const ratio = computed(() =>
-    limitSeconds.value ? Math.min(1, remainingMs.value / (limitSeconds.value * 1000)) : 0
+  const limitMs = computed(() => (limitSeconds.value ?? 0) * 1000)
+  // Avant `startsAt` (pop-up d'une question multiple), le temps restant dépasse la limite :
+  // l'excédent est la durée de l'intro, et le minuteur reste plein.
+  const introMs = computed(() => (limitMs.value ? Math.max(0, remainingMs.value - limitMs.value) : 0))
+  const seconds = computed(() =>
+    Math.ceil((limitMs.value ? Math.min(remainingMs.value, limitMs.value) : remainingMs.value) / 1000)
   )
-  return { seconds, ratio, remainingMs }
+  const ratio = computed(() => (limitMs.value ? Math.min(1, remainingMs.value / limitMs.value) : 0))
+  return { seconds, ratio, remainingMs, introMs }
 }

@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { ACTIVE_STATUSES, SESSION_STATUS } from '@quiz/shared'
+import { config } from '../config.js'
 import { db } from '../db/client.js'
 import { sessions } from '../db/schema.js'
 import { loadQuizContent } from '../modules/quiz/service.js'
@@ -49,6 +50,7 @@ export class GameRegistry {
       players: playerRows.map(p => ({ ...p, eligibleFrom: 0 })),
       store: this.store,
       out: this.makeOutput(sessionId),
+      multiIntroMs: config.multiIntroMs,
       onEnd: g => this.remove(g.id)
     })
     this.games.set(sessionId, game)

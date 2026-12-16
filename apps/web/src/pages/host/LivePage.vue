@@ -15,6 +15,16 @@
         <template v-else-if="s.status === 'LOBBY'">● room {{ s.lobby.locked ? 'verrouillée' : 'ouverte' }}</template>
         <template v-else-if="s.pin">PIN {{ spacedPin }}</template>
       </span>
+      <button
+        v-if="$q.fullscreen.isCapable"
+        type="button"
+        class="mono live__fs"
+        :aria-pressed="$q.fullscreen.isActive"
+        title="Plein écran (touche F)"
+        @click="toggleFullscreen"
+      >
+        {{ $q.fullscreen.isActive ? '⤡ Quitter le plein écran' : '⤢ Plein écran' }}
+      </button>
     </header>
     <TimerBar v-if="s.status === 'QUESTION'" class="container live__timer" :ratio="ratio" />
     <div v-else class="container"><hr class="live__rule" /></div>
@@ -72,6 +82,7 @@
       <div class="rows">
         <ChoiceRow v-for="c in s.question.choices" :key="c.index" :letter="CHOICE_LETTERS[c.index]" :label="c.label" size="stage" />
       </div>
+      <MultiIntro :ms="introMs" size="stage" sub="Les joueurs devront cocher toutes les bonnes réponses." />
     </main>
 
     <!-- Révélation -->
@@ -151,7 +162,7 @@
           {{ s.lobby.locked ? 'Déverrouiller la room' : 'Verrouiller la room' }}
         </button>
         <button class="btn btn--soft" type="button" @click="cancel">Annuler</button>
-        <button class="btn btn--accent btn--lg push" type="button" :disabled="!s.lobby.count || busy" @click="run(s.start)">
+        <button class="btn btn--accent btn--lg push" type="button" :disabled="!s.lobby.count || busy" @click="startQuiz">
           Lancer la première question <span aria-hidden="true">→</span>
         </button>
       </template>
@@ -197,6 +208,7 @@ import { useQuasar } from 'quasar'
 import { CHOICE_LETTERS } from '@quiz/shared'
 import AppWordmark from '@/components/AppWordmark.vue'
 import ChoiceRow from '@/components/ChoiceRow.vue'
+import MultiIntro from '@/components/MultiIntro.vue'
 import QrCode from '@/components/QrCode.vue'
 import TimerBar from '@/components/TimerBar.vue'
 import { useCountdown } from '@/composables/useCountdown.js'
@@ -209,8 +221,35 @@ const router = useRouter()
 const $q = useQuasar()
 const busy = ref(false)
 
-onMounted(() => s.connect(route.params.sessionId))
-onBeforeUnmount(() => s.disconnect())
+onMounted(() => {
+  s.connect(route.params.sessionId)
+  window.addEventListener('keydown', onKey)
+})
+onBeforeUnmount(() => {
+  s.disconnect()
+  window.removeEventListener('keydown', onKey)
+  // On ne reste pas en plein écran en quittant l'écran de présentation.
+  if ($q.fullscreen.isActive) $q.fullscreen.exit().catch(() => {})
+})
+
+// ───────────── Plein écran ─────────────
+// Le navigateur n'autorise le plein écran qu'après un geste de l'utilisateur :
+// bouton dans l'en-tête, touche F, ou automatiquement au lancement du quiz.
+function enterFullscreen() {
+  if ($q.fullscreen.isCapable && !$q.fullscreen.isActive) $q.fullscreen.request().catch(() => {})
+}
+function toggleFullscreen() {
+  $q.fullscreen.toggle().catch(() => {})
+}
+function onKey(e) {
+  const t = e.target
+  if (e.ctrlKey || e.metaKey || e.altKey || t?.isContentEditable || ['INPUT', 'TEXTAREA'].includes(t?.tagName)) return
+  if (e.key === 'f' || e.key === 'F') toggleFullscreen()
+}
+function startQuiz() {
+  enterFullscreen()
+  run(s.start)
+}
 
 const pad = n => String(n).padStart(2, '0')
 const spacedPin = computed(() => (s.pin ? `${s.pin.slice(0, 3)} ${s.pin.slice(3)}` : ''))
@@ -226,7 +265,7 @@ const counter = computed(() =>
 )
 const isLast = computed(() => s.index === s.questionCount - 1)
 
-const { seconds, ratio } = useCountdown(
+const { seconds, ratio, introMs } = useCountdown(
   computed(() => (s.status === 'QUESTION' ? s.question?.endsAt : null)),
   computed(() => s.question?.timeLimit),
   toRef(s, 'offset')
@@ -298,6 +337,19 @@ function endNow() {
 }
 .live__state {
   margin-left: auto;
+}
+.live__fs {
+  border: 1px solid var(--stage-rule);
+  background: transparent;
+  color: var(--stage-muted);
+  font-size: 13px;
+  padding: 6px 10px;
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    color: var(--stage-text);
+    border-color: var(--stage-muted);
+  }
 }
 .live__rule {
   border: 0;

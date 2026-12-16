@@ -20,6 +20,8 @@ export const LIMITS = Object.freeze({
   IMPORT_MAX_BYTES: 1024 * 1024,
   /** Marge réseau accordée après la fin du minuteur (ms). */
   ANSWER_GRACE_MS: 500,
+  /** Durée de la pop-up « plusieurs réponses » affichée avant une question à choix multiples (ms). */
+  MULTI_INTRO_MS: 3000,
   /** Taille du top affiché sur l'écran projeté entre deux questions. */
   LEADERBOARD_TOP: 5
 })

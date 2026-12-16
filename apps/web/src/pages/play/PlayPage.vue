@@ -41,7 +41,7 @@
           interactive
           :checkbox="p.question.multiple"
           :state="selected.includes(c.index) ? 'selected' : 'idle'"
-          :disabled="sending || seconds === 0"
+          :disabled="sending || seconds === 0 || introMs > 0"
           @click="pick(c.index)"
         />
       </div>
@@ -55,6 +55,7 @@
         {{ validateLabel }} <span class="arrow" aria-hidden="true">→</span>
       </button>
       <p v-if="answerError" class="error" role="alert">{{ answerError }}</p>
+      <MultiIntro :ms="introMs" />
     </main>
 
     <!-- Réponse envoyée -->
@@ -117,6 +118,7 @@ import { computed, onMounted, ref, toRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CHOICE_LETTERS } from '@quiz/shared'
 import ChoiceRow from '@/components/ChoiceRow.vue'
+import MultiIntro from '@/components/MultiIntro.vue'
 import TimerBar from '@/components/TimerBar.vue'
 import { useCountdown } from '@/composables/useCountdown.js'
 import { frTypo } from '@/composables/typo.js'
@@ -149,7 +151,7 @@ watch(
   }
 )
 
-const { seconds, ratio } = useCountdown(
+const { seconds, ratio, introMs } = useCountdown(
   computed(() => (p.phase === 'question' ? p.question?.endsAt : null)),
   computed(() => p.question?.timeLimit),
   toRef(p, 'offset')

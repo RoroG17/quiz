@@ -45,6 +45,11 @@ export const config = Object.freeze({
   socketTokenTtlSec: 60,
   /** Une session inactive depuis plus longtemps est annulée. */
   staleSessionMs: 2 * 3600 * 1000,
+  /**
+   * Durée de la pop-up « plusieurs réponses » avant une question multiple (ms).
+   * Non définie = valeur par défaut LIMITS.MULTI_INTRO_MS ; désactivée en test.
+   */
+  multiIntroMs: env.MULTI_INTRO_MS !== undefined ? Number(env.MULTI_INTRO_MS) : isTest ? 0 : undefined,
   /** Durée de conservation des pseudos avant anonymisation. */
   retentionDays: Number(env.RETENTION_DAYS ?? 365)
 })
